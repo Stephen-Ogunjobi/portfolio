@@ -45,15 +45,10 @@ export default function HeroSection() {
           </Reveal>
 
           <Reveal delay={200}>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-muted lg:hidden">
-              Building complete web solutions from frontend to backend, creating
-              seamless full-stack applications with modern technologies and AI
-              integration
-            </p>
-            <p className="mt-6 hidden max-w-md text-lg leading-relaxed text-muted lg:block">
-              I build and design production grade software from system
-              architecture and data modeling to deployed user experience that
-              people actually pay for.
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
+              I build and design production-grade software, from system
+              architecture and data modeling to a deployed experience people
+              actually pay for.
             </p>
           </Reveal>
 

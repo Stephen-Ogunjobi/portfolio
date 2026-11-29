@@ -1,202 +1,120 @@
-import { Outlet } from "react-router-dom";
-import { Home, User, FolderOpen, Mail } from "lucide-react";
+import { Outlet, useLocation } from "react-router-dom";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useActiveSection, useScrolledPast } from "../lib/hooks";
+import { navLinks } from "../lib/site";
 
-export default function AppLayout() {
-  const [activeSection, setActiveSection] = useState("home");
+/**
+ * The full name only appears once the hero's "Hi, I'm Stephen" greeting has
+ * scrolled away, so the name is never on screen twice.
+ */
+function Wordmark() {
+  const { pathname } = useLocation();
+  const showName = useScrolledPast("hero-greeting", 64, pathname);
 
-  const navLinks = [
-    {
-      name: "Home",
-      sectionId: "home",
-      icon: Home,
-      activeColor: "from-cyan-400 to-blue-500",
-      glowColor: "shadow-cyan-500/30",
-      hoverGlow: "hover:shadow-cyan-400/20",
-    },
-    {
-      name: "About",
-      sectionId: "about",
-      icon: User,
-      activeColor: "from-emerald-400 to-teal-500",
-      glowColor: "shadow-emerald-500/30",
-      hoverGlow: "hover:shadow-emerald-400/20",
-    },
-    {
-      name: "Projects",
-      sectionId: "projects",
-      icon: FolderOpen,
-      activeColor: "from-orange-400 to-pink-500",
-      glowColor: "shadow-orange-500/30",
-      hoverGlow: "hover:shadow-orange-400/20",
-    },
-    {
-      name: "Contact",
-      sectionId: "contact",
-      icon: Mail,
-      activeColor: "from-purple-400 to-pink-500",
-      glowColor: "shadow-purple-500/30",
-      hoverGlow: "hover:shadow-purple-400/20",
-    },
-  ];
+  return (
+    <a href="/#home" aria-label="Stephen Ogunjobi — home" className="group flex items-center gap-2.5">
+      <span className="grid h-7 w-7 place-items-center rounded-md border border-line-strong bg-gradient-to-b from-white/15 to-white/[0.02] font-mono text-[11px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
+        SO
+      </span>
+      <span
+        aria-hidden="true"
+        className={`text-sm font-medium tracking-tight text-fg transition-[opacity,transform,filter] duration-500 ease-out group-hover:text-white motion-reduce:transition-none ${
+          showName ? "translate-x-0 opacity-100 blur-0" : "-translate-x-1.5 opacity-0 blur-[3px]"
+        }`}
+      >
+        Stephen Ogunjobi
+      </span>
+    </a>
+  );
+}
 
-  // Smooth scroll function
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
-  };
+function Header() {
+  const active = useActiveSection(navLinks.map((l) => l.sectionId));
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
-  // Track active section based on scroll position
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = navLinks.map((link) => link.sectionId);
-      let currentSection = "home";
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-      for (const sectionId of sections) {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 100 && rect.bottom >= 100) {
-            currentSection = sectionId;
-          }
-        }
-      }
-
-      setActiveSection(currentSection);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Check initial state
-    return () => window.removeEventListener("scroll", handleScroll);
+  // Close the mobile menu if the viewport grows past the breakpoint
+  useEffect(() => {
+    const mql = window.matchMedia("(min-width: 768px)");
+    const onChange = () => mql.matches && setOpen(false);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white font-inter">
-      {/* Navigation - Glass Design for Desktop */}
-      <nav className="hidden md:block fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-fit">
-        <div className="relative">
-          {/* Glass container with enhanced glassmorphism */}
-          <div className="relative bg-white/10 backdrop-blur-2xl rounded-2xl border border-white/20 p-2 shadow-2xl">
-            {/* Animated glass border glow */}
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-cyan-500/20  via-pink-500/20 to-cyan-500/20 blur-sm animate-pulse"></div>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || open
+          ? "border-line bg-black/70 backdrop-blur-xl"
+          : "border-transparent bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <Wordmark />
 
-            {/* Inner glass reflection */}
-            <div className="absolute inset-1 rounded-xl bg-gradient-to-t from-white/5 to-white/20 pointer-events-none"></div>
+        <nav className="hidden items-center gap-1 md:flex">
+          {navLinks.map((link) => (
+            <a
+              key={link.sectionId}
+              href={`/#${link.sectionId}`}
+              aria-current={active === link.sectionId ? "true" : undefined}
+              className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                active === link.sectionId
+                  ? "text-white"
+                  : "text-muted hover:text-white"
+              }`}
+            >
+              {link.name}
+            </a>
+          ))}
+        </nav>
 
-            {/* Navigation links */}
-            <div className="relative flex space-x-2">
-              {navLinks.map((link) => {
-                const IconComponent = link.icon;
-                const isActive = activeSection === link.sectionId;
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          className="grid h-9 w-9 place-items-center rounded-full border border-line text-fg transition-colors hover:border-line-strong md:hidden"
+        >
+          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+        </button>
+      </div>
 
-                return (
-                  <button
-                    key={link.name}
-                    onClick={() => scrollToSection(link.sectionId)}
-                    className={`
-                      relative px-4 py-2 rounded-xl text-sm font-medium transition-all duration-500 flex items-center gap-2 group overflow-hidden
-                      ${
-                        isActive
-                          ? `text-white bg-white/10 transform scale-105 border border-white/30 backdrop-blur-xl`
-                          : `text-white/60 hover:text-white/90 hover:bg-white/5 hover:scale-105 ${link.hoverGlow}`
-                      }
-                    `}
-                  >
-                    {/* Active state glass reflection */}
-                    {isActive && (
-                      <div className="absolute inset-0 bg-gradient-to-t from-white/5 to-transparent rounded-xl"></div>
-                    )}
+      {open && (
+        <nav id="mobile-menu" className="border-t border-line px-5 pb-6 md:hidden">
+          {navLinks.map((link) => (
+            <a
+              key={link.sectionId}
+              href={`/#${link.sectionId}`}
+              onClick={() => setOpen(false)}
+              className={`flex items-center justify-between border-b border-line py-4 text-base ${
+                active === link.sectionId ? "text-white" : "text-muted"
+              }`}
+            >
+              {link.name}
+              <ArrowUpRight className="h-4 w-4 text-subtle" />
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
 
-                    {/* Hover shimmer effect */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 rounded-xl"></div>
-
-                    <IconComponent
-                      className={`w-4 h-4 relative z-10 transition-all duration-300 ${
-                        isActive
-                          ? "animate-pulse drop-shadow-lg"
-                          : "group-hover:scale-110 group-hover:drop-shadow-lg"
-                      }`}
-                    />
-                    <span className="relative z-10 font-poppins font-medium tracking-wide text-sm">
-                      {link.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Mobile Navigation - Glass Design */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50">
-        <div className="relative">
-          {/* Glass container for mobile */}
-          <div className="relative bg-white/10 backdrop-blur-2xl border-t border-white/20 p-1.5 shadow-2xl">
-            {/* Mobile glass border glow */}
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-pink-500/20 blur-sm animate-pulse"></div>
-
-            {/* Inner glass reflection */}
-            <div className="absolute inset-0 bg-gradient-to-t from-white/5 to-white/20 pointer-events-none"></div>
-
-            {/* Mobile navigation links */}
-            <div className="relative flex justify-around items-center">
-              {navLinks.map((link) => {
-                const IconComponent = link.icon;
-                const isActive = activeSection === link.sectionId;
-
-                return (
-                  <button
-                    key={link.name}
-                    onClick={() => scrollToSection(link.sectionId)}
-                    className={`
-                      relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-lg transition-all duration-500 group
-                      ${
-                        isActive
-                          ? `bg-gradient-to-r ${link.activeColor} text-white shadow-lg ${link.glowColor} transform scale-105`
-                          : `text-white/80 hover:text-white hover:bg-white/10 ${link.hoverGlow}`
-                      }
-                    `}
-                  >
-                    {isActive && (
-                      <>
-                        <div
-                          className={`absolute inset-0 bg-gradient-to-r ${link.activeColor} opacity-15 blur-md rounded-lg`}
-                        ></div>
-                        <div className="absolute inset-0 bg-gradient-to-t from-white/5 to-transparent rounded-lg"></div>
-                      </>
-                    )}
-
-                    <IconComponent
-                      className={`w-4 h-4 relative z-10 transition-all duration-300 ${
-                        isActive
-                          ? "animate-pulse drop-shadow-md"
-                          : "group-hover:scale-110"
-                      }`}
-                    />
-                    <span
-                      className={`relative z-10 text-xs font-poppins font-medium transition-all duration-300 ${
-                        isActive
-                          ? "text-white drop-shadow-md"
-                          : "text-white/80 group-hover:text-white"
-                      }`}
-                    >
-                      {link.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      <main className="  py-6 px-4  pb-20 md:pb-8 bg-gradient-to-br from-gray-900 via-black to-gray-900">
+export default function AppLayout() {
+  return (
+    <div className="min-h-screen overflow-x-clip bg-canvas font-sans text-fg">
+      <Header />
+      <main>
         <Outlet />
       </main>
     </div>

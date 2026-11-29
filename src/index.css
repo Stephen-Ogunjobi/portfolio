@@ -137,10 +137,3 @@ body::before {
     animation: none;
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* LEGACY: still used by Projects until it is redesigned. Delete then.  */
-/* ------------------------------------------------------------------ */
-.font-poppins {
-  font-family: "Poppins", sans-serif;
-}

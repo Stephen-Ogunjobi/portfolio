@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import Reveal from "../components/Reveal";
 import ScrollWords from "../components/ScrollWords";
+import SectionLabel from "../components/SectionLabel";
 
 const results = [
   { value: "40%", label: "more website visitors in two months", up: true },
@@ -13,10 +14,7 @@ export default function About() {
     <section id="about" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
-          <h2 className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-subtle">
-            <span className="h-px w-6 bg-line-strong" />
-            About Me
-          </h2>
+          <SectionLabel>About Me</SectionLabel>
         </Reveal>
 
         <ScrollWords

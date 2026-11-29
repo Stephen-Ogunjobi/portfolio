@@ -1,8 +1,16 @@
 import { Outlet, useLocation } from "react-router-dom";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useActiveSection, useScrolledPast } from "../lib/hooks";
 import { navLinks } from "../lib/site";
+
+function Badge() {
+  return (
+    <span className="grid h-7 w-7 place-items-center rounded-md border border-line-strong bg-gradient-to-b from-white/15 to-white/[0.02] font-mono text-[11px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
+      SO
+    </span>
+  );
+}
 
 /**
  * The full name only appears once the hero's "Hi, I'm Stephen" greeting has
@@ -14,9 +22,7 @@ function Wordmark() {
 
   return (
     <a href="/#home" aria-label="Stephen Ogunjobi — home" className="group flex items-center gap-2.5">
-      <span className="grid h-7 w-7 place-items-center rounded-md border border-line-strong bg-gradient-to-b from-white/15 to-white/[0.02] font-mono text-[11px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
-        SO
-      </span>
+      <Badge />
       <span
         aria-hidden="true"
         className={`text-sm font-medium tracking-tight text-fg transition-[opacity,transform,filter] duration-500 ease-out group-hover:text-white motion-reduce:transition-none ${
@@ -51,7 +57,7 @@ function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
         scrolled || open
           ? "border-line bg-black/70 backdrop-blur-xl"
           : "border-transparent bg-transparent"
@@ -85,28 +91,71 @@ function Header() {
           aria-controls="mobile-menu"
           className="grid h-9 w-9 place-items-center rounded-full border border-line text-fg transition-colors hover:border-line-strong md:hidden"
         >
-          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          {/* Icons cross-fade and rotate into each other */}
+          <span className="relative h-4 w-4">
+            <Menu
+              className={`absolute inset-0 h-4 w-4 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+                open ? "rotate-90 scale-50 opacity-0" : "rotate-0 scale-100 opacity-100"
+              }`}
+            />
+            <X
+              className={`absolute inset-0 h-4 w-4 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+                open ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-50 opacity-0"
+              }`}
+            />
+          </span>
         </button>
       </div>
 
-      {open && (
-        <nav id="mobile-menu" className="border-t border-line px-5 pb-6 md:hidden">
-          {navLinks.map((link) => (
-            <a
-              key={link.sectionId}
-              href={`/#${link.sectionId}`}
-              onClick={() => setOpen(false)}
-              className={`flex items-center justify-between border-b border-line py-4 text-base ${
-                active === link.sectionId ? "text-white" : "text-muted"
-              }`}
-            >
-              {link.name}
-              <ArrowUpRight className="h-4 w-4 text-subtle" />
-            </a>
-          ))}
-        </nav>
-      )}
+      {/* Slides open (height 0 → auto via grid rows); links fade down one after another */}
+      <div
+        id="mobile-menu"
+        inert={!open}
+        className={`grid transition-[grid-template-rows,opacity] duration-[400ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] motion-reduce:transition-none md:hidden ${
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <nav className="border-t border-line px-5 pb-6">
+            {navLinks.map((link, i) => (
+              <a
+                key={link.sectionId}
+                href={`/#${link.sectionId}`}
+                onClick={() => setOpen(false)}
+                style={{ transitionDelay: open ? `${80 + i * 50}ms` : "0ms" }}
+                className={`flex items-center justify-between border-b border-line py-4 text-base transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+                  active === link.sectionId ? "text-white" : "text-muted"
+                } ${open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
+              >
+                {link.name}
+                <ArrowUpRight className="h-4 w-4 text-subtle" />
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
     </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-line">
+      <div className="mx-auto flex max-w-6xl justify-center px-5 py-10 sm:px-8">
+        <div className="flex items-center gap-3">
+          <Badge />
+          <p className="text-sm text-subtle">© {new Date().getFullYear()} Stephen Ogunjobi</p>
+          <span className="h-3.5 w-px bg-line-strong" aria-hidden="true" />
+          <a
+            href="/#home"
+            className="group inline-flex items-center gap-1 text-sm text-subtle transition-colors hover:text-white"
+          >
+            Back to top
+            <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
+          </a>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -117,6 +166,7 @@ export default function AppLayout() {
       <main>
         <Outlet />
       </main>
+      <Footer />
     </div>
   );
 }

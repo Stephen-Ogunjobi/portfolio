@@ -88,17 +88,17 @@ body::before {
   background:
     radial-gradient(
       50% 60% at 50% 0%,
-      rgb(255 255 255 / 0.1),
+      rgb(255 255 255 / 0.17),
       transparent 70%
     ),
     conic-gradient(
       from 180deg at 50% -20%,
       transparent 42%,
-      rgb(255 255 255 / 0.05) 46%,
+      rgb(255 255 255 / 0.08) 46%,
       transparent 48%,
-      rgb(255 255 255 / 0.04) 50%,
+      rgb(255 255 255 / 0.065) 50%,
       transparent 53%,
-      rgb(255 255 255 / 0.05) 55%,
+      rgb(255 255 255 / 0.08) 55%,
       transparent 58%
     );
   mask-image: linear-gradient(to bottom, #000 30%, transparent);

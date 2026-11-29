@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { faceGrid, type FaceDir } from "./faces";
@@ -15,6 +15,7 @@ const STICKER = 0.8;
 const SOLVE_MOVE = 0.42; // seconds per layer turn while solving
 const SCRAMBLE_MOVE = 0.2; // seconds per layer turn while scrambling
 const SOLVED_HOLD = 6.5; // seconds to show the solved cube
+const INTRO = 1.8; // seconds for the first-load entrance (scale up + settle)
 
 /**
  * Each face: which axis/side it sits on, how to rotate a +Z-facing plane onto
@@ -57,6 +58,7 @@ function randomScramble(length: number): Move[] {
 const invert = (moves: Move[]): Move[] =>
   [...moves].reverse().map((m) => ({ ...m, dir: (m.dir * -1) as 1 | -1 }));
 
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -75,6 +77,8 @@ function snap(obj: THREE.Object3D) {
 }
 
 function Cube({ animate }: { animate: boolean }) {
+  const intro = useRef<THREE.Group>(null);
+  const introState = useRef({ t: 0, frames: 0 });
   const tilt = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
   const root = useRef<THREE.Group>(null);
@@ -203,10 +207,22 @@ function Cube({ animate }: { animate: boolean }) {
           finishMove();
         }
         e.queue = invert(e.history);
+        e.wait = INTRO * 0.55; // start solving as the entrance settles
       }
     }
 
     if (!animate) return;
+
+    // Entrance: grow from slightly smaller with a small spin that settles.
+    // The first couple of frames are skipped (texture uploads can stall them).
+    const ii = introState.current;
+    if (ii.t < 1) {
+      if (++ii.frames > 2) ii.t = Math.min(1, ii.t + dt / INTRO);
+      const k = easeOutCubic(ii.t);
+      intro.current!.scale.setScalar(0.72 + 0.28 * k);
+      intro.current!.rotation.y = (1 - k) * -0.9;
+      intro.current!.rotation.x = (1 - k) * 0.25;
+    }
 
     // Idle motion + gentle tilt toward the pointer
     spin.current!.rotation.y += dt * 0.16;
@@ -249,26 +265,28 @@ function Cube({ animate }: { animate: boolean }) {
   });
 
   return (
-    <group ref={tilt}>
-      <group ref={spin} rotation={[0.45, -0.6, 0]}>
-        <group ref={root}>
-          <group ref={pivot} />
-          {cubies.map((c, i) => (
-            <group
-              key={c.pos.join(",")}
-              position={c.pos}
-              ref={(el) => {
-                if (el) cubieRefs.current[i] = el;
-              }}
-            >
-              <mesh geometry={body} material={bodyMaterial} />
-              {c.stickers.map((s, j) => (
-                <mesh key={j} geometry={plane} position={s.position} rotation={s.rotation}>
-                  <meshBasicMaterial map={s.texture} transparent toneMapped={false} />
-                </mesh>
-              ))}
-            </group>
-          ))}
+    <group ref={intro} scale={animate ? 0.72 : 1}>
+      <group ref={tilt}>
+        <group ref={spin} rotation={[0.45, -0.6, 0]}>
+          <group ref={root}>
+            <group ref={pivot} />
+            {cubies.map((c, i) => (
+              <group
+                key={c.pos.join(",")}
+                position={c.pos}
+                ref={(el) => {
+                  if (el) cubieRefs.current[i] = el;
+                }}
+              >
+                <mesh geometry={body} material={bodyMaterial} />
+                {c.stickers.map((s, j) => (
+                  <mesh key={j} geometry={plane} position={s.position} rotation={s.rotation}>
+                    <meshBasicMaterial map={s.texture} transparent toneMapped={false} />
+                  </mesh>
+                ))}
+              </group>
+            ))}
+          </group>
         </group>
       </group>
     </group>
@@ -324,10 +342,19 @@ function StudioEnvironment() {
 export default function HeroCube() {
   const reduced = usePrefersReducedMotion();
   const [ref, inView] = useInView<HTMLDivElement>({ rootMargin: "0px", once: false });
+  // Fade + unblur the canvas in once WebGL is ready, instead of popping in
+  const [ready, setReady] = useState(false);
 
   return (
-    <div ref={ref} className="h-full w-full" aria-hidden>
+    <div
+      ref={ref}
+      aria-hidden
+      className={`h-full w-full transition-[opacity,filter] duration-[1400ms] ease-out motion-reduce:transition-none ${
+        ready ? "opacity-100 blur-0" : "opacity-0 blur-md"
+      }`}
+    >
       <Canvas
+        onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)))}
         dpr={[1, 2]}
         camera={{ position: [0, 0, 10], fov: 32 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

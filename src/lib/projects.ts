@@ -23,18 +23,13 @@ export const projects: Project[] = [
     subtitle:
       "Multi-Tenant B2B SaaS: Background Checks & Risk, HR, Hiring, CRM, Support and Training",
     description: [
-      "One secure platform where organizations manage their people, customers and risk, with each company's data kept fully isolated. Used by 340+ organizations, including tier-1 banks, with AI-powered triage handling 430k+ support cases across 15 channels.",
+      "One secure platform where organizations manage their people, customers and risk, with each company's data kept fully isolated.",
     ],
     image: "/projects/avantone.webp",
     technologies: [
       "TypeScript",
       "PostgreSQL",
-      "Row-Level Security",
       "Serverless Functions",
-      "Gemini AI",
-      "Paystack",
-      "Flutterwave",
-      "Zoho Sign",
       "Playwright",
     ],
     liveUrl: "https://avantone.io",

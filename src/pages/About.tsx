@@ -27,7 +27,7 @@ export default function About() {
             <p>
               I’ve worked across fintech, edtech, healthtech, creator tech and
               AI-driven SaaS, from consumer apps to enterprise B2B platforms
-              used by banks and large organizations. I care about results people
+              used by large organizations. I care about results people
               can see: rebuilding a company’s website grew its visitors by 40%
               and its online sales by 15% in two months, and reworking a payment
               system cut failed transactions by more than 30%. I especially

@@ -7,6 +7,8 @@ type ContactLocation = "hero_socials" | "contact_list" | "contact_copy_button";
 type AnalyticsEventMap = {
   generate_lead: {
     enquiry_source: "contact_form";
+    /** Set when the visitor reached the contact form from an article. */
+    article_slug?: string;
   };
   contact_click: {
     contact_method: ContactMethod;
@@ -54,6 +56,7 @@ export function initializeAnalytics(measurementId: string | undefined) {
   window.dataLayer = window.dataLayer ?? [];
   window.gtag ??= function gtag() {
     // The Google tag expects its command queue entries to be Arguments objects.
+    // eslint-disable-next-line prefer-rest-params -- gtag requires the Arguments object itself
     window.dataLayer?.push(arguments);
   };
 
@@ -81,8 +84,17 @@ export function trackAnalyticsEvent<EventName extends keyof AnalyticsEventMap>(
   window.gtag?.("event", eventName, parameters);
 }
 
-export function trackGenerateLead() {
-  trackAnalyticsEvent("generate_lead", { enquiry_source: "contact_form" });
+const ARTICLE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Records a confirmed enquiry. Only a well-formed article slug is ever attached. */
+export function trackGenerateLead(source: { articleSlug?: string } = {}) {
+  const articleSlug = source.articleSlug;
+  trackAnalyticsEvent("generate_lead", {
+    enquiry_source: "contact_form",
+    ...(articleSlug && ARTICLE_SLUG_PATTERN.test(articleSlug) && articleSlug.length <= 100
+      ? { article_slug: articleSlug }
+      : {}),
+  });
 }
 
 export function trackContactClick(contactMethod: ContactMethod, uiLocation: ContactLocation) {

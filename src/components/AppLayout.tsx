@@ -2,7 +2,8 @@ import { Link, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { ArrowUp, ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useActiveSection, useScrolledPast } from "../lib/hooks";
-import { navLinks, type NavLink } from "../lib/site";
+import { navLinks as allNavLinks, type NavLink } from "../lib/site";
+import { hasArticles } from "../lib/articles";
 
 function Badge() {
   return (
@@ -35,6 +36,8 @@ function Wordmark() {
   );
 }
 
+// Articles only appears in the nav once at least one article is published
+const navLinks = allNavLinks.filter((l) => l.to !== "/articles" || hasArticles);
 const sectionIds = navLinks.flatMap((l) => (l.sectionId ? [l.sectionId] : []));
 
 function Header() {
@@ -149,7 +152,9 @@ function Footer() {
       <div className="mx-auto flex max-w-6xl justify-center px-5 py-10 sm:px-8">
         <div className="flex items-center gap-3">
           <Badge />
-          <p className="text-sm text-subtle">© {new Date().getFullYear()} Stephen Ogunjobi</p>
+          <p className="text-sm text-subtle" suppressHydrationWarning>
+            © {new Date().getFullYear()} Stephen Ogunjobi
+          </p>
           <span className="h-3.5 w-px bg-line-strong" aria-hidden="true" />
           <button
             type="button"

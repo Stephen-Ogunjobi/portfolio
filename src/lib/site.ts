@@ -29,5 +29,6 @@ export const navLinks: NavLink[] = [
   { name: "About", to: "/#about", sectionId: "about" },
   { name: "Projects", to: "/#projects", sectionId: "projects" },
   { name: "Services", to: "/services" },
+  { name: "Articles", to: "/articles" },
   { name: "Contact", to: "/#contact", sectionId: "contact" },
 ];

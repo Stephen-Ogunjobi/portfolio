@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { absoluteUrl, type PageMeta } from "./seo";
 
 /** Becomes true once the element scrolls into view (and stays true unless `once` is false). */
 export function useInView<T extends Element>({
@@ -91,16 +92,20 @@ export function useScrolledPast(id: string, headerHeight = 64, resetKey?: string
 }
 
 /**
- * Sets the document title, description and canonical URL for a page, and restores
- * the previous values (the homepage defaults from index.html) when it unmounts.
+ * Keeps the document head in sync with the current page during client-side
+ * navigation (prerendered pages already ship these values in their HTML), and
+ * restores the previous values (the homepage defaults) on unmount.
  */
-export function usePageMeta({ title, description, path }: { title: string; description: string; path: string }) {
+export function usePageMeta(meta: PageMeta) {
+  const { title, description, path, type = "website", robots = "index, follow" } = meta;
   useEffect(() => {
-    const url = new URL(path, "https://stephenogunjobi.xyz").href;
+    const url = absoluteUrl(path);
     const targets: [Element | null, string, string][] = [
       [document.querySelector('meta[name="description"]'), "content", description],
+      [document.querySelector('meta[name="robots"]'), "content", robots],
       [document.querySelector('link[rel="canonical"]'), "href", url],
       [document.querySelector('meta[property="og:url"]'), "content", url],
+      [document.querySelector('meta[property="og:type"]'), "content", type],
       [document.querySelector('meta[property="og:title"]'), "content", title],
       [document.querySelector('meta[property="og:description"]'), "content", description],
       [document.querySelector('meta[name="twitter:title"]'), "content", title],
@@ -119,5 +124,5 @@ export function usePageMeta({ title, description, path }: { title: string; descr
         if (el && value !== null) el.setAttribute(attr, value);
       });
     };
-  }, [title, description, path]);
+  }, [title, description, path, type, robots]);
 }

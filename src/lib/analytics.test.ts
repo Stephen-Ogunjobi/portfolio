@@ -65,6 +65,29 @@ describe("analytics events", () => {
     });
   });
 
+  it("attaches a well-formed article slug to the lead event", () => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { gtag });
+
+    trackGenerateLead({ articleSlug: "payment-succeeded-application-reported-failure" });
+
+    expect(gtag).toHaveBeenCalledWith("event", "generate_lead", {
+      enquiry_source: "contact_form",
+      article_slug: "payment-succeeded-application-reported-failure",
+    });
+  });
+
+  it("never sends a malformed article slug", () => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { gtag });
+
+    trackGenerateLead({ articleSlug: "Jane Doe <jane@example.com>" });
+
+    expect(gtag).toHaveBeenCalledWith("event", "generate_lead", {
+      enquiry_source: "contact_form",
+    });
+  });
+
   it("sends the lead event with its source", () => {
     const gtag = vi.fn();
     vi.stubGlobal("window", { gtag });

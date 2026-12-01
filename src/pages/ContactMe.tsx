@@ -5,8 +5,9 @@ import Reveal from "../components/Reveal";
 import SectionLabel from "../components/SectionLabel";
 import { socials } from "../lib/site";
 import { buttonPrimary } from "../lib/styles";
+import { trackContactClick } from "../lib/analytics";
+import { CONTACT_FORM_URL, submitContactForm } from "../lib/contact";
 
-const FORM_URL = "https://getform.io/f/anlxkzea";
 const email = socials.email.url.replace("mailto:", "");
 
 const field =
@@ -18,6 +19,7 @@ function CopyEmail() {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
+    trackContactClick("email", "contact_copy_button");
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
@@ -52,21 +54,22 @@ const links = [
 export default function ContactMe() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionInFlight = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submissionInFlight.current) return;
+
+    submissionInFlight.current = true;
     setIsSubmitting(true);
     try {
-      const response = await fetch(FORM_URL, {
-        method: "POST",
-        body: new FormData(e.currentTarget),
-      });
-      if (!response.ok) throw new Error("Failed to send message");
+      await submitContactForm(new FormData(e.currentTarget));
       setFormData({ name: "", email: "", message: "" });
       toast.success("Message sent successfully!");
     } catch {
       toast.error("Failed to send message. Please try again.");
     } finally {
+      submissionInFlight.current = false;
       setIsSubmitting(false);
     }
   };
@@ -109,6 +112,7 @@ export default function ContactMe() {
                       <Icon className="h-4 w-4 shrink-0 text-subtle" />
                       <a
                         href={l.url}
+                        onClick={() => trackContactClick(l.analyticsMethod, "contact_list")}
                         target={isEmail ? undefined : "_blank"}
                         rel={isEmail ? undefined : "noopener noreferrer"}
                         className="group flex min-w-0 flex-1 items-center justify-between gap-3"
@@ -137,7 +141,7 @@ export default function ContactMe() {
           <Reveal delay={200}>
             <form
               onSubmit={handleSubmit}
-              action={FORM_URL}
+              action={CONTACT_FORM_URL}
               method="POST"
               className="rounded-2xl border border-line bg-surface p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] sm:p-8"
             >

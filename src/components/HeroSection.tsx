@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import Reveal from "./Reveal";
 import { socials } from "../lib/site";
 import { buttonPrimary } from "../lib/styles";
+import { trackContactClick } from "../lib/analytics";
 
 // three.js is only downloaded once the page has rendered
 const HeroCube = lazy(() => import("./cube/HeroCube"));
@@ -66,6 +67,7 @@ export default function HeroSection() {
                 <a
                   key={s.name}
                   href={s.url}
+                  onClick={() => trackContactClick(s.analyticsMethod, "hero_socials")}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={s.name}

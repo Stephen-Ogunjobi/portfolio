@@ -8,6 +8,9 @@ import "@fontsource/geist-mono/400.css";
 import "@fontsource/geist-mono/500.css";
 import App from "./App.tsx";
 import "./index.css";
+import { initializeAnalytics } from "./lib/analytics.ts";
+
+initializeAnalytics(import.meta.env.VITE_GA_MEASUREMENT_ID);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -26,7 +26,7 @@ export function useInView<T extends Element>({
 }
 
 /** Tracks which section id is currently in the middle of the viewport. */
-export function useActiveSection(ids: string[]) {
+export function useActiveSection(ids: string[], resetKey?: string) {
   const [active, setActive] = useState(ids[0]);
   const key = ids.join(",");
 
@@ -46,7 +46,7 @@ export function useActiveSection(ids: string[]) {
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, [key]);
+  }, [key, resetKey]);
 
   return active;
 }
@@ -88,4 +88,36 @@ export function useScrolledPast(id: string, headerHeight = 64, resetKey?: string
   }, [id, headerHeight, resetKey]);
 
   return passed;
+}
+
+/**
+ * Sets the document title, description and canonical URL for a page, and restores
+ * the previous values (the homepage defaults from index.html) when it unmounts.
+ */
+export function usePageMeta({ title, description, path }: { title: string; description: string; path: string }) {
+  useEffect(() => {
+    const url = new URL(path, "https://stephenogunjobi.xyz").href;
+    const targets: [Element | null, string, string][] = [
+      [document.querySelector('meta[name="description"]'), "content", description],
+      [document.querySelector('link[rel="canonical"]'), "href", url],
+      [document.querySelector('meta[property="og:url"]'), "content", url],
+      [document.querySelector('meta[property="og:title"]'), "content", title],
+      [document.querySelector('meta[property="og:description"]'), "content", description],
+      [document.querySelector('meta[name="twitter:title"]'), "content", title],
+      [document.querySelector('meta[name="twitter:description"]'), "content", description],
+    ];
+    const previousTitle = document.title;
+    const previous = targets.map(([el, attr]) => el?.getAttribute(attr) ?? null);
+
+    document.title = title;
+    targets.forEach(([el, attr, value]) => el?.setAttribute(attr, value));
+
+    return () => {
+      document.title = previousTitle;
+      targets.forEach(([el, attr], i) => {
+        const value = previous[i];
+        if (el && value !== null) el.setAttribute(attr, value);
+      });
+    };
+  }, [title, description, path]);
 }

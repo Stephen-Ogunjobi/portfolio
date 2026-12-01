@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import Projects from "./pages/Projects";
 import ContactMe from "./pages/ContactMe";
+import Services from "./pages/Services";
 
 export default function App() {
   const router = createBrowserRouter([
@@ -27,6 +28,10 @@ export default function App() {
         {
           path: "contact",
           element: <ContactMe />,
+        },
+        {
+          path: "services",
+          element: <Services />,
         },
       ],
     },

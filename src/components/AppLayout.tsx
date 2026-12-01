@@ -1,8 +1,8 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { ArrowUp, ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useActiveSection, useScrolledPast } from "../lib/hooks";
-import { navLinks } from "../lib/site";
+import { navLinks, type NavLink } from "../lib/site";
 
 function Badge() {
   return (
@@ -21,7 +21,7 @@ function Wordmark() {
   const showName = useScrolledPast("hero-greeting", 64, pathname);
 
   return (
-    <a href="/#home" aria-label="Stephen Ogunjobi — home" className="group flex items-center gap-2.5">
+    <Link to="/#home" aria-label="Stephen Ogunjobi — home" className="group flex items-center gap-2.5">
       <Badge />
       <span
         aria-hidden="true"
@@ -31,12 +31,18 @@ function Wordmark() {
       >
         Stephen Ogunjobi
       </span>
-    </a>
+    </Link>
   );
 }
 
+const sectionIds = navLinks.flatMap((l) => (l.sectionId ? [l.sectionId] : []));
+
 function Header() {
-  const active = useActiveSection(navLinks.map((l) => l.sectionId));
+  const { pathname } = useLocation();
+  const activeSection = useActiveSection(sectionIds, pathname);
+  // Section links are only "current" on the homepage; page links match their route
+  const isActive = (link: NavLink) =>
+    link.sectionId ? pathname === "/" && activeSection === link.sectionId : pathname.startsWith(link.to);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -68,18 +74,16 @@ function Header() {
 
         <nav className="hidden items-center gap-1 md:flex">
           {navLinks.map((link) => (
-            <a
-              key={link.sectionId}
-              href={`/#${link.sectionId}`}
-              aria-current={active === link.sectionId ? "true" : undefined}
+            <Link
+              key={link.to}
+              to={link.to}
+              aria-current={isActive(link) ? (link.sectionId ? "true" : "page") : undefined}
               className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                active === link.sectionId
-                  ? "text-white"
-                  : "text-muted hover:text-white"
+                isActive(link) ? "text-white" : "text-muted hover:text-white"
               }`}
             >
               {link.name}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -118,18 +122,19 @@ function Header() {
         <div className="min-h-0 overflow-hidden">
           <nav className="border-t border-line px-5 pb-6">
             {navLinks.map((link, i) => (
-              <a
-                key={link.sectionId}
-                href={`/#${link.sectionId}`}
+              <Link
+                key={link.to}
+                to={link.to}
+                aria-current={isActive(link) ? (link.sectionId ? "true" : "page") : undefined}
                 onClick={() => setOpen(false)}
                 style={{ transitionDelay: open ? `${80 + i * 50}ms` : "0ms" }}
                 className={`flex items-center justify-between border-b border-line py-4 text-base transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
-                  active === link.sectionId ? "text-white" : "text-muted"
+                  isActive(link) ? "text-white" : "text-muted"
                 } ${open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"}`}
               >
                 {link.name}
                 <ArrowUpRight className="h-4 w-4 text-subtle" />
-              </a>
+              </Link>
             ))}
           </nav>
         </div>
@@ -146,13 +151,14 @@ function Footer() {
           <Badge />
           <p className="text-sm text-subtle">© {new Date().getFullYear()} Stephen Ogunjobi</p>
           <span className="h-3.5 w-px bg-line-strong" aria-hidden="true" />
-          <a
-            href="/#home"
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0 })}
             className="group inline-flex items-center gap-1 text-sm text-subtle transition-colors hover:text-white"
           >
             Back to top
             <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
-          </a>
+          </button>
         </div>
       </div>
     </footer>
@@ -167,6 +173,8 @@ export default function AppLayout() {
         <Outlet />
       </main>
       <Footer />
+      {/* New pages open at the top; "/#section" links scroll to that section */}
+      <ScrollRestoration />
     </div>
   );
 }

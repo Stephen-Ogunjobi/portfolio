@@ -32,7 +32,8 @@ describe("GA4 configuration", () => {
     expect(initializeAnalytics("G-ABC1234567")).toBe(true);
     expect(appendChild).toHaveBeenCalledOnce();
     expect(window.dataLayer).toHaveLength(2);
-    expect(window.dataLayer?.[1]).toEqual([
+    const configCommand = window.dataLayer?.[1] as ArrayLike<unknown>;
+    expect(Array.from(configCommand)).toEqual([
       "config",
       "G-ABC1234567",
       {

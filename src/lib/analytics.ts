@@ -52,7 +52,10 @@ export function initializeAnalytics(measurementId: string | undefined) {
 
   window.googleAnalyticsMeasurementId = normalizedId;
   window.dataLayer = window.dataLayer ?? [];
-  window.gtag = window.gtag ?? ((...args: unknown[]) => window.dataLayer?.push(args));
+  window.gtag ??= function gtag() {
+    // The Google tag expects its command queue entries to be Arguments objects.
+    window.dataLayer?.push(arguments);
+  };
 
   window.gtag("js", new Date());
   window.gtag("config", normalizedId, {

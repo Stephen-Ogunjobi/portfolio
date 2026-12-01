@@ -3,9 +3,12 @@ import { AppWindow, ArrowRight, ScanSearch, Workflow, Wrench, type LucideIcon } 
 import Reveal from "../components/Reveal";
 import SectionLabel from "../components/SectionLabel";
 import { usePageMeta } from "../lib/hooks";
+import { servicesMeta } from "../lib/seo";
 import { buttonPrimary } from "../lib/styles";
 
 type Service = {
+  /** Anchor for deep links, e.g. /services#technical-assessments */
+  id: string;
   title: string;
   description: string;
   icon: LucideIcon;
@@ -15,6 +18,7 @@ type Service = {
 
 const services: Service[] = [
   {
+    id: "web-mobile-development",
     title: "Web & Mobile Development",
     icon: AppWindow,
     description:
@@ -25,18 +29,21 @@ const services: Service[] = [
     },
   },
   {
+    id: "application-improvement",
     title: "Application Improvement & Stabilization",
     icon: Wrench,
     description:
       "I investigate production issues, improve reliability and performance, resolve integration problems, and strengthen existing applications.",
   },
   {
+    id: "backend-systems",
     title: "Backend Systems & Integrations",
     icon: Workflow,
     description:
       "I develop APIs, payment workflows, database systems, asynchronous processing and third-party integrations, with a focus on correctness, maintainability, security-sensitive workflows and production reliability.",
   },
   {
+    id: "technical-assessments",
     title: "Technical Assessments",
     icon: ScanSearch,
     description:
@@ -68,7 +75,7 @@ const number = (i: number) => String(i + 1).padStart(2, "0");
 function ServiceCard({ service, index }: { service: Service; index: number }) {
   const Icon = service.icon;
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-line bg-white/[0.02] p-6 transition-colors duration-300 hover:border-line-strong hover:bg-white/[0.035] sm:p-8">
+    <article id={service.id} className="flex h-full flex-col rounded-2xl border border-line bg-white/[0.02] p-6 transition-colors duration-300 hover:border-line-strong hover:bg-white/[0.035] sm:p-8">
       <div className="flex items-center justify-between">
         <span className="grid h-10 w-10 place-items-center rounded-xl border border-line-strong bg-gradient-to-b from-white/10 to-white/[0.02] text-white">
           <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -92,12 +99,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
 }
 
 export default function Services() {
-  usePageMeta({
-    title: "Software Engineering Services | Stephen Ogunjobi",
-    description:
-      "Web and mobile development, application improvement and stabilization, backend systems and integrations, and technical assessments for founders and teams.",
-    path: "/services",
-  });
+  usePageMeta(servicesMeta);
 
   return (
     <>

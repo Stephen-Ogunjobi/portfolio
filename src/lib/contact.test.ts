@@ -26,6 +26,19 @@ describe("submitContactForm", () => {
     });
   });
 
+  it("attributes the lead to the article the visitor came from", async () => {
+    const gtag = vi.fn();
+    const fetcher = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("window", { gtag });
+
+    await submitContactForm(new FormData(), fetcher, { articleSlug: "ai-built-app-production-readiness" });
+
+    expect(gtag).toHaveBeenCalledWith("event", "generate_lead", {
+      enquiry_source: "contact_form",
+      article_slug: "ai-built-app-production-readiness",
+    });
+  });
+
   it("does not record a lead when the provider rejects the submission", async () => {
     const gtag = vi.fn();
     const fetcher = vi.fn(async () => new Response(null, { status: 500 }));

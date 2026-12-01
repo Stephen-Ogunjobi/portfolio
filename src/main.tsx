@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -12,8 +12,18 @@ import { initializeAnalytics } from "./lib/analytics.ts";
 
 initializeAnalytics(import.meta.env.VITE_GA_MEASUREMENT_ID);
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+const app = (
   <StrictMode>
     <App />
   </StrictMode>
 );
+
+// Prerendered pages (see scripts/prerender.mjs) are hydrated in place. Anything
+// else — including the static 404 page served for an unknown URL — renders fresh.
+if (root.dataset.prerendered && root.dataset.prerendered === window.location.pathname) {
+  hydrateRoot(root, app);
+} else {
+  root.replaceChildren();
+  createRoot(root).render(app);
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
+import { useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Check, Copy, Loader2 } from "lucide-react";
 import Reveal from "../components/Reveal";
 import SectionLabel from "../components/SectionLabel";
@@ -55,6 +56,10 @@ export default function ContactMe() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submissionInFlight = useRef(false);
+  // Set when the visitor followed a contact link from an article (router state, not the URL)
+  const location = useLocation();
+  const fromArticle = (location.state as { articleSlug?: unknown } | null)?.articleSlug;
+  const articleSlug = typeof fromArticle === "string" ? fromArticle : undefined;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -63,7 +68,7 @@ export default function ContactMe() {
     submissionInFlight.current = true;
     setIsSubmitting(true);
     try {
-      await submitContactForm(new FormData(e.currentTarget));
+      await submitContactForm(new FormData(e.currentTarget), fetch, { articleSlug });
       setFormData({ name: "", email: "", message: "" });
       toast.success("Message sent successfully!");
     } catch {

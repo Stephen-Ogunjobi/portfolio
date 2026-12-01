@@ -21,9 +21,13 @@ export const socials = {
   },
 };
 
-export const navLinks = [
-  { name: "Home", sectionId: "home" },
-  { name: "About", sectionId: "about" },
-  { name: "Projects", sectionId: "projects" },
-  { name: "Contact", sectionId: "contact" },
+/** Section links scroll within the homepage; `to` without a hash is a separate page. */
+export type NavLink = { name: string; to: string; sectionId?: string };
+
+export const navLinks: NavLink[] = [
+  { name: "Home", to: "/#home", sectionId: "home" },
+  { name: "About", to: "/#about", sectionId: "about" },
+  { name: "Projects", to: "/#projects", sectionId: "projects" },
+  { name: "Services", to: "/services" },
+  { name: "Contact", to: "/#contact", sectionId: "contact" },
 ];
